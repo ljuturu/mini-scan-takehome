@@ -1,7 +1,8 @@
 module github.com/censys/scan-takehome
 
 go 1.20
-
+replace github.com/censys/scan-takehome/pkg/scanning => ../pkg/scanning
+replace github.com/censys/scan-takehome/pkg/service => ../pkg/service
 require cloud.google.com/go/pubsub v1.33.0
 
 require (
@@ -15,6 +16,7 @@ require (
 	github.com/google/s2a-go v0.1.4 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.2.3 // indirect
 	github.com/googleapis/gax-go/v2 v2.11.0 // indirect
+	github.com/lib/pq v1.10.9 // indirect
 	go.opencensus.io v0.24.0 // indirect
 	golang.org/x/crypto v0.17.0 // indirect
 	golang.org/x/net v0.17.0 // indirect

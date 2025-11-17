@@ -1,5 +1,31 @@
 # Mini-Scan
 
+* Currently, the code pulls the pubsub messages, looks for an existing record that matches the Ip/Port/Service from the message, and updates the record if the message has latest timestamp. If no record is found, it inserts the message as a new record in the `Scans` table.
+
+* Two new containers have been created in the docker-compose - `processor` for processing the pubsub messages, and a `postgres_db` container that creates a DB with specified .env variables
+
+* db_conf dir is setup that contains *.sql files which can be directly imported into the PG DB while creating the DB for the first time. If the existing .sql file is modified or new .sql files are added, DB needs to be wiped out and start fresh for the sql file changes to take effect. `docker-compose down --volumes` would remove the volumes, containers, networks etc, and `docker-compose up` would bring the db with the latest changes - This is only for the dev phase of application. Once, the app is prod ready, migrations (ex: flyway) can be used for future updates.
+
+* PostgreSQL DB is chosen over sqlite for horizontal scaling, high availability, concurrency, and replication purposes over other traditional databases.
+
+* Navigate to the project dir, and run `docker-compose up` for the application to start.
+
+* `docker ps` will show the container id for the postgres container. Use `docker exec -it <container_id>> /bin/bash` to exec into the container. Run `psql -U $POSTGRES_USER -d $POSTGRES_DB` to connect to the `test_database`. Password is not needed as it is for connecting to the local database.
+
+* `\d scans` describes the PG table `scans`. `select * from scans limit 5;` shows the top 5 records of the table
+
+* Tests:
+
+Navigate to the pkg/service dir, and run -
+`go test -v`
+
+ToDo:
+- Update the code to handle race conditions with DB writes, concurrent transactions, large number of reads etc
+- Update the code structure to make it easy to switch to a different data store. 
+- Update the code to be more modularized so better unit tests can be written
+
+---
+
 Hello!
 
 As you've heard by now, Censys scans the internet at an incredible scale. Processing the results necessitates scaling horizontally across thousands of machines. One key aspect of our architecture is the use of distributed queues to pass data between machines.
@@ -45,11 +71,3 @@ Please note that Google Pub/Sub is best effort ordering and we want to keep the 
 cmd/scanner/main.go should not be modified
 
 ---
-
-Please upload the code to a publicly accessible GitHub, GitLab or other public code repository account. This README file should be updated, briefly documenting your solution. Like our own code, we expect testing instructions: whether it’s an automated test framework, or simple manual steps.
-
-To help set expectations, we believe you should aim to take no more than 4 hours on this task.
-
-We understand that you have other responsibilities, so if you think you’ll need more than 5 business days, just let us know when you expect to send a reply.
-
-Please don’t hesitate to ask any follow-up questions for clarification.
