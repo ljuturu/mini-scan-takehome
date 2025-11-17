@@ -21,8 +21,9 @@ Navigate to the pkg/service dir, and run -
 
 ### ToDo:
 - Update the code to handle race conditions with DB writes, concurrent transactions, large number of reads etc
-- Update the code structure to make it easy to switch to a different data store. 
+- Update the code structure to make it easy to switch to a different data store
 - Update the code to be more modularized so better unit tests can be written
+- Update the code to accommodate REST to gRPC etc transport layer protocol changes
 
 ---
 
