@@ -1,25 +1,25 @@
 # Mini-Scan
 
-* Currently, the code pulls the pubsub messages, looks for an existing record that matches the Ip/Port/Service from the message, and updates the record if the message has latest timestamp. If no record is found, it inserts the message as a new record in the `Scans` table.
+* Currently, the code pulls the pubsub messages, looks for an existing DB record that matches the Ip/Port/Service from the message, and updates the DB record if the message has latest timestamp. If no DB record is found, it inserts the message as a new record in the `Scans` PG table.
 
 * Two new containers have been created in the docker-compose - `processor` for processing the pubsub messages, and a `postgres_db` container that creates a DB with specified .env variables
 
-* db_conf dir is setup that contains *.sql files which can be directly imported into the PG DB while creating the DB for the first time. If the existing .sql file is modified or new .sql files are added, DB needs to be wiped out and start fresh for the sql file changes to take effect. `docker-compose down --volumes` would remove the volumes, containers, networks etc, and `docker-compose up` would bring the db with the latest changes - This is only for the dev phase of application. Once, the app is prod ready, migrations (ex: flyway) can be used for future updates.
+* db_conf dir is setup that contains *.sql files which can be directly imported into the PG DB while creating the DB for the first time. If the existing .sql file is modified or new .sql files are added, DB needs to be wiped out and start fresh for the sql file changes to take effect. `docker-compose down --volumes` would remove the volumes, containers, networks etc, and `docker-compose up` would bring the db up with the latest changes - This is only for the dev phase of application. Once, the app is prod ready, migrations (ex: flyway) can be used for future updates.
 
 * PostgreSQL DB is chosen over sqlite for horizontal scaling, high availability, concurrency, and replication purposes over other traditional databases.
 
 * Navigate to the project dir, and run `docker-compose up` for the application to start.
 
-* `docker ps` will show the container id for the postgres container. Use `docker exec -it <container_id>> /bin/bash` to exec into the container. Run `psql -U $POSTGRES_USER -d $POSTGRES_DB` to connect to the `test_database`. Password is not needed as it is for connecting to the local database.
+* `docker ps` will show the container id for the postgres container. Use `docker exec -it <container_id> /bin/bash` to exec into the container. Run `psql -U $POSTGRES_USER -d $POSTGRES_DB` to connect to the `test_database`. Password is not needed as it is for connecting to the local database.
 
 * `\d scans` describes the PG table `scans`. `select * from scans limit 5;` shows the top 5 records of the table
 
-* Tests:
+### Tests:
 
 Navigate to the pkg/service dir, and run -
 `go test -v`
 
-ToDo:
+### ToDo:
 - Update the code to handle race conditions with DB writes, concurrent transactions, large number of reads etc
 - Update the code structure to make it easy to switch to a different data store. 
 - Update the code to be more modularized so better unit tests can be written
